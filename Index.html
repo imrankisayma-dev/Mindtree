@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Creator AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#15243a;font-family:Arial,sans-serif}
+header{background:#10243d;color:white;padding:18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:900}
+header a{color:white;text-decoration:none}
+.hero{text-align:center;background:linear-gradient(135deg,#10243d,#176044);color:white;padding:45px 18px}
+.hero h1{font-size:38px;margin:0 0 12px}
+.hero p{color:#dceee5}
+.container{max-width:950px;margin:25px auto;padding:0 14px}
+.card{background:white;border-radius:15px;padding:20px;margin-bottom:18px;box-shadow:0 5px 20px #0000000b}
+h2{margin-top:0}
+input,textarea,select{width:100%;padding:13px;border:1px solid #d8e0e9;border-radius:9px;margin:7px 0 14px;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+button,.btn{border:0;background:#16a34a;color:white;padding:13px 17px;border-radius:9px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.5}
+.full{width:100%}
+.chat{background:#f5f8fc;border:1px solid #ddd;border-radius:12px;padding:12px;min-height:180px;max-height:350px;overflow:auto}
+.msg{padding:12px;border-radius:10px;background:white;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#dcfce7;margin-left:12%}
+.price{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee}
+.green{color:#15803d;font-weight:bold}
+#preview{width:100%;height:500px;border:1px solid #ddd;border-radius:10px;background:white}
+.hidden{display:none}
+.small{font-size:12px;color:#64748b}
+footer{text-align:center;padding:25px;background:#10243d;color:white}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🌐 WEBSITE CREATOR AI</div>
+<a href="#admin">Admin</a>
+</header>
+
+<section class="hero">
+<h1>Apni Website AI Se Banwayein!</h1>
+<p>Apna idea likhein. AI aapki professional website ka code tayyar karega.</p>
+<a class="btn" href="#builder">Start Building</a>
+</section>
+
+<div class="container">
+
+<section class="card" id="builder">
+<h2>🤖 AI Website Assistant</h2>
+<p>AI se baat karein aur apni website ki requirements batayein.</p>
+
+<div class="chat" id="chat">
+<div class="msg">Assalam-o-alaikum! Main aapka AI Website Assistant hoon. Aap kis tarah ki website banana chahte hain?</div>
+</div>
+
+<textarea id="question" placeholder="Misal: Mujhe hospital ki professional website chahiye..."></textarea>
+
+<button class="full" id="ask">Ask AI</button>
+<p class="small" id="status">AI se baat shuru karein.</p>
+</section>
+
+<section class="card">
+<h2>⚙️ OpenAI API Settings</h2>
+<p class="small">Demo ke liye browser mein API key enter ki ja sakti hai, lekin production mein API key ko kabhi frontend mein na rakhein.</p>
+<input id="apiKey" type="password" placeholder="OpenAI API Key (demo only)">
+<select id="model">
+<option value="gpt-4.1-mini">GPT-4.1 mini</option>
+<option value="gpt-4.1">GPT-4.1</option>
+</select>
+<p class="small">API key browser mein save nahi hoti.</p>
+</section>
+
+<section class="card">
+<h2>💻 AI Website Generator</h2>
+<textarea id="requirements" placeholder="Yahan website ki complete requirements likhein..."></textarea>
+<button class="full" id="generate">Generate My Website</button>
+<p id="generateStatus" class="small"></p>
+</section>
+
+<section class="card hidden" id="result">
+<h2>🎉 Aapki Website Ready Hai!</h2>
+<button id="download">Download HTML Website</button>
+<h3>Live Preview</h3>
+<iframe id="preview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+<h3>Generated Code</h3>
+<textarea id="generatedCode" style="min-height:250px" readonly></textarea>
+</section>
+
+<section class="card">
+<h2>💰 Website Price</h2>
+<div class="price"><b>Normal Price</b><b>₹2,000</b></div>
+<div class="price"><b>Friday Special</b><b class="green">₹1,000</b></div>
+<div class="price"><b>Eid Special (3 Days)</b><b class="green">₹1,000</b></div>
+<div id="offer" class="small"></div>
+</section>
+
+<section class="card" id="payment">
+<h2>💳 Payment</h2>
+<p>Website order ke liye payment karein.</p>
+<input id="customer" placeholder="Aapka Naam">
+<input id="phone" type="tel" placeholder="WhatsApp Number">
+<p><b>Payment Mobile: 984335638</b></p>
+<p class="small">UPI payment ke liye valid UPI ID ya QR code zaroori hai. Sirf mobile number payment address nahi hota.</p>
+<input id="upi" placeholder="Apni verified UPI ID yahan set karein">
+<button class="full" id="pay">Pay Now</button>
+<p class="small">Payment confirmation admin manually verify karega.</p>
+</section>
+
+<section class="card" id="admin">
+<h2>🔐 Admin Dashboard</h2>
+<input type="password" id="password" placeholder="Admin Password">
+<button id="login">Admin Login</button>
+<div id="dashboard" class="hidden">
+<h3>Customer Orders</h3>
+<div id="orders"></div>
+<button id="export">Export Orders</button>
+</div>
+</section>
+
+</div>
+
+<footer>
+WEBSITE CREATOR AI © <span id="year"></span><br>
+Aapka Idea, Hamari Mehnat.
+</footer>
+
+<script>
+// ===================================
+// SETTINGS
+// ===================================
+
+const ADMIN_PASSWORD="ChangeThisPassword";
+const STORAGE="wc_ai_orders";
+
+let generated="";
+let currentPrice=2000;
+
+const $=id=>document.getElementById(id);
+
+function getOrders(){
+ try{return JSON.parse(localStorage.getItem(STORAGE)||"[]")}
+ catch(e){return []}
+}
+function saveOrders(data){
+ localStorage.setItem(STORAGE,JSON.stringify(data));
+}
+
+// ===================================
+// FRIDAY AND EID OFFER
+// ===================================
+
+const EID_START_DATES=[
+ // Update actual Eid dates in YYYY-MM-DD format.
+];
+
+function getOffer(){
+ const d=new Date();
+ const today=d.toISOString().slice(0,10);
+ const friday=d.getDay()===5;
+
+ const eid=EID_START_DATES.some(date=>{
+  const start=new Date(date+"T00:00:00");
+  const now=new Date(today+"T00:00:00");
+  const days=Math.floor((now-start)/86400000);
+  return days>=0&&days<=2;
+ });
+
+ currentPrice=(friday||eid)?1000:2000;
+
+ $("offer").textContent=friday
+ ? "🎉 Friday Special Active! ₹1,000"
+ : eid
+ ? "🌙 Eid Special Active! ₹1,000"
+ : "Aaj Normal Price ₹2,000";
+
+}
+getOffer();
+
+// ===================================
+// OPENAI API CALL
+// ===================================
+
+async function callAI(prompt){
+
+ const key=$("apiKey").value.trim();
+
+ if(!key){
+  throw new Error("Demo ke liye pehle OpenAI API key enter karein.");
+ }
+
+ const response=await fetch("https://api.openai.com/v1/responses",{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+key
+  },
+  body:JSON.stringify({
+   model:$("model").value,
+   instructions:"You are Website Creator AI. Reply in simple Roman Urdu. Help customers plan and create professional websites. For website generation, return complete working HTML with embedded CSS and JavaScript. Put the code in one HTML document. Do not claim payment was received.",
+   input:prompt
+  })
+ });
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.error?.message||"OpenAI API error");
+ }
+
+ return (data.output||[])
+ .flatMap(item=>item.content||[])
+ .filter(c=>c.type==="output_text")
+ .map(c=>c.text)
+ .join("\n");
+}
+
+// ===================================
+// CHATBOT
+// ===================================
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="msg "+(type==="user"?"user":"");
+ div.textContent=text;
+ $("chat").appendChild(div);
+ $("chat").scrollTop=$("chat").scrollHeight;
+}
+
+$("ask").onclick=async()=>{
+ const q=$("question").value.trim();
+ if(!q)return alert("Pehle sawal likhein.");
+
+ addMessage(q,"user");
+ $("question").value="";
+ $("ask").disabled=true;
+ $("status").textContent="AI jawab de raha hai...";
+
+ try{
+  const answer=await callAI(q);
+  addMessage(answer,"ai");
+  $("status").textContent="Jawab mil gaya.";
+ }catch(e){
+  addMessage("Maazrat: "+e.message,"ai");
+  $("status").textContent="AI connection error.";
+ }
+ finally{
+  $("ask").disabled=false;
+ }
+};
+
+// ===================================
+// GENERATE WEBSITE
+// ===================================
+
+$("generate").onclick=async()=>{
+
+ const req=$("requirements").value.trim();
+
+ if(!req)return alert("Website ki requirements likhein.");
+
+ $("generate").disabled=true;
+ $("generateStatus").textContent="AI aapki website bana raha hai...";
+
+ try{
+
+  const prompt=`
+Create a complete professional, responsive website.
+Requirements:
+${req}
+
+Return ONLY complete HTML code.
+Include CSS and JavaScript inside the same HTML file.
+Make the design mobile friendly.
+Do not use markdown code fences.
+Do not invent real customer contact information.
+`;
+
+  let code=await callAI(prompt);
+
+  code=code.replace(/^```(?:html)?\s*/i,"")
+           .replace(/\s*```$/,"");
+
+  const start=code.toLowerCase().indexOf("<!doctype html");
+  const htmlStart=start>=0?start:code.toLowerCase().indexOf("<html");
+
+  if(htmlStart>0)code=code.slice(htmlStart);
+
+  if(htmlStart<0)throw new Error("AI ne valid HTML return nahi kiya.");
+
+  generated=code;
+
+  $("generatedCode").value=generated;
+  $("preview").srcdoc=generated;
+  $("result").classList.remove("hidden");
+  $("generateStatus").textContent="Website generate ho gayi!";
+
+  $("result").scrollIntoView({behavior:"smooth"});
+
+ }catch(e){
+  $("generateStatus").textContent=e.message;
+ }
+ finally{
+  $("generate").disabled=false;
+ }
+};
+
+// ===================================
+// DOWNLOAD WEBSITE
+// ===================================
+
+$("download").onclick=()=>{
+ if(!generated)return;
+ const blob=new Blob([generated],{type:"text/html"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="my-website.html";
+ a.click();
+ URL.revokeObjectURL(url);
+};
+
+// ===================================
+// PAYMENT
+// ===================================
+
+$("pay").onclick=()=>{
+
+ const name=$("customer").value.trim();
+ const phone=$("phone").value.trim();
+ const upi=$("upi").value.trim();
+
+ if(!name||!phone)return alert("Naam aur WhatsApp number bharein.");
+ if(!upi)return alert("Verified UPI ID enter karein.");
+
+ const order={
+  id:"WC-"+Date.now(),
+  name,
+  phone,
+  price:currentPrice,
+  status:"Payment Pending",
+  date:new Date().toLocaleString(),
+  requirements:$("requirements").value,
+  websiteGenerated:!!generated
+ };
+
+ const orders=getOrders();
+ orders.unshift(order);
+ saveOrders(orders);
+
+ const url="upi://pay?pa="+encodeURIComponent(upi)+
+ "&pn="+encodeURIComponent("WEBSITE CREATOR")+
+ "&am="+currentPrice+
+ "&cu=INR"+
+ "&tn="+encodeURIComponent(order.id);
+
+ window.location.href=url;
+
+ alert("Payment app open hogi. Payment karne ke baad admin se confirmation zaroori hai. Order ID: "+order.id);
+};
+
+// ===================================
+// ADMIN LOGIN
+// ===================================
+
+$("login").onclick=()=>{
+ if($("password").value!==ADMIN_PASSWORD){
+  alert("Password incorrect!");
+  return;
+ }
+
+ $("dashboard").classList.remove("hidden");
+ showOrders();
+};
+
+function showOrders(){
+
+ const orders=getOrders();
+ const container=$("orders");
+ container.replaceChildren();
+
+ if(!orders.length){
+  container.textContent="Abhi koi order nahi.";
+  return;
+ }
+
+ orders.forEach(o=>{
+  const div=document.createElement("div");
+  div.className="card";
+
+  const title=document.createElement("b");
+  title.textContent=o.id+" | "+o.name;
+
+  const details=document.createElement("p");
+  details.textContent="Phone: "+o.phone+
+   "\nPrice: ₹"+o.price+
+   "\nStatus: "+o.status+
+   "\nDate: "+o.date+
+   "\nWebsite Generated: "+(o.websiteGenerated?"Yes":"No");
+
+  const paid=document.createElement("button");
+  paid.textContent="Mark Paid";
+  paid.onclick=()=>{
+   const latest=getOrders();
+   const item=latest.find(x=>x.id===o.id);
+   if(item)item.status="Paid - Verified by Admin";
+   saveOrders(latest);
+   showOrders();
+  };
+
+  div.append(title,details,paid);
+  container.appendChild(div);
+ });
+}
+
+// ===================================
+// EXPORT ORDERS
+// ===================================
+
+$("export").onclick=()=>{
+ const csv=getOrders().map(o=>
+  [o.id,o.name,o.phone,o.price,o.status,o.date]
+  .map(x=>'"'+String(x??"").replaceAll('"','""')+'"')
+  .join(",")
+ ).join("\n");
+
+ const blob=new Blob(["ID,Name,Phone,Price,Status,Date\n"+csv],{type:"text/csv"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="website-orders.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+};
+
+$("year").textContent=new Date().getFullYear();
+
+</script>
+</body>
+</html>
